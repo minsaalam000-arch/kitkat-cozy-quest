@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f5b7a7" />
+  <title>KitKat's Cozy Quest</title>
+  <style>
+    :root {
+      --ink: #2d2742;
+      --muted: #625770;
+      --cream: #fff9f2;
+      --paper: #fffdfb;
+      --coral: #f18877;
+      --coral-dark: #de6d64;
+      --peach: #ffd7c4;
+      --pink: #f6b5c9;
+      --lilac: #c9c1ec;
+      --lavender: #eeeaff;
+      --mint: #cfe8d4;
+      --yellow: #ffd978;
+      --shadow: 0 18px 45px rgba(72, 54, 83, .14);
+      --pixel-shadow: 5px 5px 0 rgba(45,39,66,.14);
+      --radius: 28px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      font-family: "Trebuchet MS", "Avenir Next", system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 10% 12%, rgba(255,255,255,.9) 0 3px, transparent 4px),
+        radial-gradient(circle at 84% 16%, rgba(255,255,255,.85) 0 4px, transparent 5px),
+        radial-gradient(circle at 74% 80%, rgba(255,255,255,.7) 0 3px, transparent 4px),
+        linear-gradient(145deg, #ffd9c4 0%, #ffe9de 38%, #ddd8f7 100%);
+      background-size: 160px 160px, 230px 230px, 190px 190px, auto;
+      overflow-x: hidden;
+    }
+
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+
+    .sky-decor { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+    .cloud { position: absolute; width: 120px; height: 34px; border-radius: 40px; background: rgba(255,255,255,.44); filter: blur(.2px); animation: drift 22s linear infinite; }
+    .cloud::before, .cloud::after { content: ""; position: absolute; border-radius: 50%; background: inherit; }
+    .cloud::before { width: 52px; height: 52px; left: 18px; bottom: 4px; }
+    .cloud::after { width: 68px; height: 68px; right: 16px; bottom: 2px; }
+    .cloud.one { top: 10%; left: -10%; animation-duration: 28s; }
+    .cloud.two { top: 27%; left: 62%; transform: scale(.72); animation-duration: 35s; animation-delay: -12s; }
+    .cloud.three { top: 68%; left: 9%; transform: scale(.5); animation-duration: 32s; animation-delay: -20s; }
+
+    @keyframes drift { from { translate: -10vw 0; } to { translate: 120vw 0; } }
+    @keyframes bob { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-7px) rotate(3deg); } }
+    @keyframes pop { 0% { transform: scale(.75); opacity: 0; } 70% { transform: scale(1.06); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+    @keyframes floatUp { 0% { transform: translateY(12px) scale(.6); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(-110px) scale(1.1); opacity: 0; } }
+    @keyframes wiggle { 0%, 100% { rotate: 0deg; } 25% { rotate: -5deg; } 75% { rotate: 5deg; } }
+
+    .app-shell { position: relative; z-index: 1; width: min(100% - 32px, 1060px); margin: 0 auto; padding: 32px 0 48px; }
+
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 22px; }
+    .brand { display: flex; align-items: center; gap: 11px; font-weight: 900; letter-spacing: .02em; }
+    .brand-mark { display: grid; place-items: center; width: 38px; height: 38px; border: 3px solid var(--ink); border-radius: 12px; background: var(--yellow); box-shadow: 3px 3px 0 var(--ink); transform: rotate(-5deg); }
+    .top-note { color: var(--muted); font-size: .82rem; font-weight: 700; text-align: right; }
+
+    .game-card { position: relative; overflow: hidden; background: rgba(255,253,251,.8); border: 2px solid rgba(255,255,255,.8); border-radius: 34px; box-shadow: var(--shadow); backdrop-filter: blur(13px); }
+    .game-card::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(115deg, rgba(255,255,255,.36), transparent 27%, transparent 78%, rgba(255,255,255,.22)); }
+    .hero { display: grid; grid-template-columns: 1.25fr .75fr; gap: 28px; padding: clamp(26px, 5vw, 58px); min-height: 430px; align-items: center; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 8px; width: fit-content; margin-bottom: 14px; padding: 8px 13px; border-radius: 99px; background: var(--lavender); color: #665e9d; font-size: .78rem; font-weight: 900; letter-spacing: .04em; text-transform: uppercase; }
+    h1, h2, p { margin-top: 0; }
+    h1 { max-width: 620px; margin-bottom: 16px; font-size: clamp(2.55rem, 7vw, 5.7rem); line-height: .91; letter-spacing: -.075em; }
+    h1 .accent { color: var(--coral-dark); }
+    .hero-copy { max-width: 570px; color: var(--muted); font-size: clamp(1rem, 2vw, 1.18rem); line-height: 1.65; }
+    .hero-copy strong { color: var(--ink); }
+    .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 13px; margin-top: 26px; }
+
+    .primary-btn, .secondary-btn, .ghost-btn { border: 0; border-radius: 16px; padding: 14px 20px; font-weight: 900; transition: transform .2s ease, box-shadow .2s ease, background .2s ease; }
+    .primary-btn { color: var(--ink); background: var(--coral); box-shadow: 0 5px 0 var(--coral-dark); }
+    .primary-btn:hover, .primary-btn:focus-visible { transform: translateY(-2px); box-shadow: 0 7px 0 var(--coral-dark); }
+    .primary-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--coral-dark); }
+    .secondary-btn { color: var(--ink); background: var(--yellow); box-shadow: 0 5px 0 #d6a63e; }
+    .secondary-btn:hover, .secondary-btn:focus-visible { transform: translateY(-2px); }
+    .ghost-btn { color: var(--ink); background: rgba(255,255,255,.64); border: 2px solid rgba(45,39,66,.1); }
+    .ghost-btn:hover, .ghost-btn:focus-visible { background: white; transform: translateY(-2px); }
+    button:focus-visible, input:focus-visible { outline: 4px solid rgba(114, 97, 189, .34); outline-offset: 3px; }
+
+    .hero-art { position: relative; min-height: 310px; display: grid; place-items: center; }
+    .sun { position: absolute; top: 5px; right: 4%; width: 110px; height: 110px; border-radius: 50%; background: #ffe6a7; box-shadow: 0 0 0 15px rgba(255,230,167,.22), 0 0 0 29px rgba(255,230,167,.12); }
+    .pixel-island { position: absolute; bottom: 8px; width: 270px; height: 98px; background: #9a72a8; clip-path: polygon(0 35%, 11% 35%, 11% 17%, 24% 17%, 24% 31%, 39% 31%, 39% 0, 55% 0, 55% 22%, 74% 22%, 74% 11%, 90% 11%, 90% 30%, 100% 30%, 100% 100%, 0 100%); opacity: .88; }
+    .pixel-island::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: -18px; height: 43px; background: #6e5b8c; clip-path: polygon(0 0, 100% 0, 91% 100%, 8% 100%); }
+    .tiny-tree { position: absolute; bottom: 91px; left: 23%; width: 38px; height: 92px; background: linear-gradient(#68aa75 0 48%, #8c624c 48% 100%); clip-path: polygon(38% 0, 64% 0, 64% 15%, 86% 15%, 86% 33%, 100% 33%, 100% 55%, 72% 55%, 72% 100%, 28% 100%, 28% 55%, 0 55%, 0 33%, 14% 33%, 14% 15%, 38% 15%); }
+    .tiny-tree.two { left: 71%; transform: scale(.7); bottom: 93px; }
+    .cat { position: relative; z-index: 2; width: 146px; height: 132px; margin-top: -38px; border: 5px solid var(--ink); border-radius: 48% 48% 42% 42%; background: #ffcfab; box-shadow: 8px 8px 0 rgba(45,39,66,.16); animation: bob 3.2s ease-in-out infinite; }
+    .cat::before, .cat::after { content: ""; position: absolute; top: -34px; width: 58px; height: 65px; border: 5px solid var(--ink); background: #ffcfab; z-index: -1; }
+    .cat::before { left: -1px; transform: rotate(-23deg) skewY(10deg); clip-path: polygon(0 0,100% 18%,70% 100%,20% 80%); }
+    .cat::after { right: -1px; transform: rotate(23deg) skewY(-10deg); clip-path: polygon(0 18%,100% 0,80% 80%,30% 100%); }
+    .cat-face { position: absolute; inset: 0; }
+    .eye { position: absolute; top: 48px; width: 15px; height: 20px; border-radius: 50%; background: var(--ink); }
+    .eye::after { content: ""; position: absolute; top: 3px; left: 4px; width: 4px; height: 5px; border-radius: 50%; background: white; }
+    .eye.left { left: 34px; } .eye.right { right: 34px; }
+    .nose { position: absolute; top: 72px; left: 50%; width: 14px; height: 11px; background: var(--coral-dark); border-radius: 50% 50% 55% 55%; transform: translateX(-50%); }
+    .mouth { position: absolute; top: 80px; left: 50%; width: 25px; height: 14px; border-bottom: 3px solid var(--ink); border-radius: 50%; transform: translateX(-50%); }
+    .cheek { position: absolute; top: 74px; width: 20px; height: 10px; background: rgba(241,136,119,.46); border-radius: 50%; } .cheek.left { left: 19px; } .cheek.right { right: 19px; }
+    .heart-float { position: absolute; z-index: 3; color: var(--coral); font-size: 1.5rem; animation: floatUp 3s ease-in-out infinite; }
+    .heart-float.one { left: 13%; top: 29%; animation-delay: -.8s; } .heart-float.two { right: 14%; top: 37%; animation-delay: -1.8s; color: #a698df; } .heart-float.three { left: 27%; top: 49%; animation-delay: -2.5s; color: #e8b44e; }
+    .speech { position: absolute; top: 59px; right: 2%; z-index: 4; padding: 12px 16px; background: white; border: 3px solid var(--ink); border-radius: 18px; box-shadow: var(--pixel-shadow); font-size: .82rem; font-weight: 900; transform: rotate(4deg); }
+    .speech::after { content: ""; position: absolute; bottom: -11px; left: 22px; width: 17px; height: 17px; background: white; border-right: 3px solid var(--ink); border-bottom: 3px solid var(--ink); transform: rotate(45deg); }
+
+    .quiz-section { display: none; margin-top: 22px; padding: clamp(22px, 5vw, 43px); }
+    .quiz-section.active { display: block; animation: pop .42s ease both; }
+    .quiz-header { display: flex; justify-content: space-between; align-items: center; gap: 20px; margin-bottom: 24px; }
+    .quiz-kicker { color: var(--coral-dark); font-size: .75rem; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; }
+    .score-pill { display: inline-flex; align-items: center; gap: 7px; padding: 9px 13px; border-radius: 99px; background: #fff2ba; font-weight: 900; font-size: .83rem; white-space: nowrap; }
+    .progress-track { height: 12px; margin: 10px 0 31px; border-radius: 99px; background: #f0e8ed; overflow: hidden; }
+    .progress-bar { width: 0%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--coral), #efb06f, #9b8bd5); transition: width .45s ease; }
+    .question-number { color: var(--muted); font-size: .88rem; font-weight: 800; }
+    .question-title { max-width: 760px; margin: 7px 0 23px; font-size: clamp(1.55rem, 4vw, 2.55rem); line-height: 1.12; letter-spacing: -.045em; }
+    .options { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 13px; }
+    .option { position: relative; display: flex; align-items: center; gap: 14px; min-height: 79px; padding: 15px 17px; color: var(--ink); text-align: left; border: 2px solid #eadfea; border-radius: 18px; background: rgba(255,255,255,.72); box-shadow: 0 4px 0 rgba(45,39,66,.05); transition: transform .2s ease, border-color .2s ease, background .2s ease, box-shadow .2s ease; }
+    .option:hover, .option:focus-visible { transform: translateY(-3px); border-color: var(--coral); background: #fff8f5; box-shadow: 0 7px 0 rgba(45,39,66,.07); }
+    .option.selected { border-color: var(--coral-dark); background: #fff0ea; box-shadow: 0 5px 0 rgba(222,109,100,.2); }
+    .option-icon { display: grid; flex: 0 0 43px; place-items: center; width: 43px; height: 43px; border-radius: 13px; background: var(--lavender); font-size: 1.35rem; }
+    .option:nth-child(2n) .option-icon { background: #fff0b9; } .option:nth-child(3n) .option-icon { background: #d9f0df; }
+    .option-text { font-size: .96rem; font-weight: 800; line-height: 1.3; }
+    .option-note { display: block; margin-top: 3px; color: var(--muted); font-size: .74rem; font-weight: 700; }
+    .quiz-footer { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-top: 26px; }
+    .micro-copy { color: var(--muted); font-size: .8rem; font-weight: 700; }
+    .next-btn { min-width: 145px; }
+
+    .result { display: none; margin-top: 22px; padding: clamp(25px, 5vw, 52px); text-align: center; }
+    .result.active { display: block; animation: pop .5s ease both; }
+    .result-badge { display: inline-grid; place-items: center; width: 82px; height: 82px; margin-bottom: 16px; border: 4px solid var(--ink); border-radius: 28px; background: var(--yellow); box-shadow: var(--pixel-shadow); font-size: 2.65rem; transform: rotate(-6deg); }
+    .result h2 { max-width: 680px; margin: 0 auto 12px; font-size: clamp(2rem, 5vw, 3.8rem); line-height: .98; letter-spacing: -.06em; }
+    .result p { max-width: 670px; margin: 0 auto 20px; color: var(--muted); font-size: 1.05rem; line-height: 1.7; }
+
+    .house-reveal { max-width: 860px; margin: 28px auto 24px; padding: clamp(15px, 3vw, 22px); border: 2px solid rgba(116,96,168,.18); border-radius: 26px; background: rgba(238,234,255,.46); text-align: left; }
+    .house-intro { display: flex; justify-content: space-between; align-items: flex-start; gap: 18px; margin: 0 4px 17px; }
+    .house-kicker { margin-bottom: 6px; color: #685d9d; font-size: .72rem; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; }
+    .house-intro h3 { margin: 0 0 7px; font-size: clamp(1.55rem, 4vw, 2.45rem); line-height: 1; letter-spacing: -.055em; }
+    .house-description { max-width: 630px; margin: 0; color: var(--muted); font-size: .86rem; line-height: 1.5; }
+    .blueprint-stamp { flex: 0 0 auto; padding: 10px 12px; border: 2px dashed #9b8bd5; border-radius: 15px; background: rgba(255,255,255,.88); color: #685d9d; font-size: .7rem; font-weight: 900; letter-spacing: .07em; text-align: center; text-transform: uppercase; transform: rotate(3deg); }
+    .house-scene { --sky-top: #b9ddf0; --sky-bottom: #f8dcae; --wall: #e8bd8b; --wall-dark: #bf865f; --roof: #78936d; --roof-dark: #587355; --trim: #fff0bf; --door: #8c5b45; position: relative; min-height: 350px; overflow: hidden; border: 3px solid var(--ink); border-radius: 21px; background: linear-gradient(180deg, var(--sky-top), var(--sky-bottom)); box-shadow: inset 0 -56px rgba(92,160,111,.16), 0 8px 0 rgba(45,39,66,.08); }
+    .house-scene::before { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: .55; background: radial-gradient(circle at 18% 26%, rgba(255,255,255,.9) 0 2px, transparent 3px), radial-gradient(circle at 76% 19%, rgba(255,255,255,.85) 0 2px, transparent 3px), radial-gradient(circle at 88% 47%, rgba(255,255,255,.72) 0 3px, transparent 4px); background-size: 120px 90px, 160px 110px, 210px 130px; }
+    .house-moon { position: absolute; top: 24px; right: 8%; z-index: 1; display: grid; place-items: center; width: 59px; height: 59px; border-radius: 50%; background: #ffe9a9; box-shadow: 0 0 0 11px rgba(255,233,169,.22); color: #dfaa5b; font-size: 1.75rem; }
+    .house-cloud { position: absolute; z-index: 1; width: 112px; height: 24px; border-radius: 99px; background: rgba(255,255,255,.53); }
+    .house-cloud::before, .house-cloud::after { content: ""; position: absolute; bottom: 0; border-radius: 50%; background: inherit; }
+    .house-cloud::before { left: 18px; width: 36px; height: 36px; } .house-cloud::after { right: 15px; width: 49px; height: 49px; }
+    .house-cloud-one { top: 66px; left: 7%; } .house-cloud-two { top: 118px; right: 23%; transform: scale(.62); opacity: .62; }
+    .house-ground { position: absolute; right: 0; bottom: 0; left: 0; z-index: 3; height: 59px; border-top: 4px solid rgba(63,108,71,.4); background: repeating-linear-gradient(90deg, rgba(255,255,255,.08) 0 24px, rgba(62,111,71,.12) 25px 29px), linear-gradient(#83bd7a, #5b9a69); }
+    .house-path { position: absolute; bottom: 0; left: 50%; z-index: 4; width: 84px; height: 62px; background: repeating-linear-gradient(0deg, #d5b57d 0 12px, #c49c68 13px 15px); clip-path: polygon(20% 0, 80% 0, 100% 100%, 0 100%); transform: translateX(-50%); }
+    .house-body { position: absolute; bottom: 42px; left: 50%; z-index: 5; width: min(275px, 64%); height: 160px; border: 5px solid var(--ink); border-radius: 4px; background: repeating-linear-gradient(90deg, rgba(255,255,255,.1) 0 27px, rgba(45,39,66,.06) 28px 31px), linear-gradient(90deg, var(--wall-dark), var(--wall) 15% 84%, var(--wall-dark)); box-shadow: 8px 8px 0 rgba(45,39,66,.16); transform: translateX(-50%); }
+    .house-body::before { content: ""; position: absolute; right: 0; bottom: -5px; left: 0; height: 18px; background: var(--wall-dark); opacity: .72; }
+    .house-roof { position: absolute; bottom: 179px; left: 50%; z-index: 6; width: min(326px, 75%); height: 130px; background: repeating-linear-gradient(90deg, rgba(255,255,255,.12) 0 25px, rgba(45,39,66,.11) 26px 30px), linear-gradient(135deg, var(--roof-dark), var(--roof) 48%, var(--roof-dark)); clip-path: polygon(50% 0, 100% 82%, 100% 100%, 0 100%, 0 82%); transform: translateX(-50%); }
+    .house-roof::after { content: ""; position: absolute; right: 6%; bottom: 12px; left: 6%; height: 10px; background: var(--trim); opacity: .82; }
+    .house-chimney { position: absolute; bottom: 240px; left: calc(50% + 78px); z-index: 5; width: 31px; height: 64px; border: 4px solid var(--ink); background: repeating-linear-gradient(0deg, rgba(255,255,255,.12) 0 13px, rgba(45,39,66,.08) 14px 17px), var(--wall-dark); }
+    .house-chimney::before { content: ""; position: absolute; top: -10px; left: -7px; width: 39px; height: 10px; border: 4px solid var(--ink); background: var(--wall-dark); }
+    .house-window { position: absolute; top: 45px; z-index: 7; display: grid; place-items: center; width: 51px; height: 57px; border: 5px solid var(--ink); background: #a9dce2; box-shadow: inset 0 0 0 3px rgba(255,255,255,.42); font-size: 1.42rem; }
+    .house-window::before, .house-window::after { content: ""; position: absolute; background: var(--ink); opacity: .75; }
+    .house-window::before { left: 50%; width: 4px; height: 100%; transform: translateX(-50%); } .house-window::after { top: 50%; width: 100%; height: 4px; transform: translateY(-50%); }
+    .house-window span { position: relative; z-index: 1; filter: drop-shadow(1px 1px 0 white); }
+    .window-left { left: 25px; } .window-right { right: 25px; }
+    .house-door { position: absolute; bottom: -5px; left: 50%; z-index: 8; width: 55px; height: 91px; border: 5px solid var(--ink); border-bottom: 0; border-radius: 7px 7px 0 0; background: linear-gradient(90deg, rgba(255,255,255,.13), transparent 42%), var(--door); transform: translateX(-50%); }
+    .house-door::before { content: ""; position: absolute; top: 38px; right: 8px; width: 8px; height: 8px; border: 2px solid var(--ink); border-radius: 50%; background: var(--trim); }
+    .house-door::after { content: "✦"; position: absolute; top: 9px; left: 50%; color: var(--trim); font-size: .9rem; transform: translateX(-50%); }
+    .house-sidekick { position: absolute; bottom: 67px; left: calc(50% + 171px); z-index: 10; font-size: 2.55rem; filter: drop-shadow(3px 4px 0 rgba(45,39,66,.2)); animation: bob 3s ease-in-out infinite; }
+    .house-sign { position: absolute; bottom: 93px; left: calc(50% - 222px); z-index: 10; width: 112px; min-height: 42px; padding: 8px 7px; border: 3px solid var(--ink); border-radius: 5px; background: #d8a66d; box-shadow: 4px 4px 0 rgba(45,39,66,.14); color: #3f2f30; font-size: .67rem; font-weight: 900; line-height: 1.12; text-align: center; white-space: pre-line; transform: rotate(-3deg); }
+    .house-sign::after { content: ""; position: absolute; top: 100%; left: 50%; width: 6px; height: 48px; border-right: 3px solid var(--ink); border-left: 3px solid var(--ink); background: #8a604b; transform: translateX(-50%); }
+    .house-flag { position: absolute; top: 31px; left: calc(50% - 10px); z-index: 10; display: flex; align-items: flex-start; gap: 0; height: 61px; font-size: 1.1rem; }
+    .house-flag::before { content: ""; width: 4px; height: 62px; border-radius: 2px; background: var(--ink); }
+    .house-flag span { display: grid; place-items: center; min-width: 67px; height: 28px; padding: 0 7px; border: 3px solid var(--ink); border-left: 0; border-radius: 0 8px 8px 0; background: var(--trim); font-size: .65rem; font-weight: 900; white-space: nowrap; }
+    .house-feature { position: absolute; z-index: 10; display: grid; place-items: center; width: 44px; height: 44px; border: 3px solid var(--ink); border-radius: 13px; background: rgba(255,255,255,.84); box-shadow: 3px 4px 0 rgba(45,39,66,.14); font-size: 1.4rem; }
+    .feature-left { bottom: 64px; left: calc(50% - 157px); transform: rotate(-7deg); } .feature-right { right: calc(50% - 157px); bottom: 68px; transform: rotate(7deg); }
+    .house-summary { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 15px; }
+    .answer-chip { display: inline-flex; align-items: center; gap: 7px; padding: 8px 10px; border: 1px solid rgba(116,96,168,.2); border-radius: 12px; background: rgba(255,255,255,.78); color: var(--muted); font-size: .73rem; font-weight: 700; }
+    .answer-chip b { color: var(--ink); font-size: .78rem; }
+    .result-card { max-width: 660px; margin: 24px auto; padding: 18px 20px; border: 2px dashed #ddb3a6; border-radius: 20px; background: #fff8ef; color: var(--ink); font-weight: 800; line-height: 1.55; }
+    .result-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; }
+    .tiny-note { margin: 18px 0 0; color: #5d5272; font-size: .75rem; font-weight: 700; }
+
+    .footer-note { padding: 19px 10px 0; color: #5a506d; text-align: center; font-size: .76rem; font-weight: 700; }
+    .toast { position: fixed; left: 50%; bottom: 24px; z-index: 10; padding: 12px 16px; color: white; background: var(--ink); border-radius: 99px; box-shadow: var(--shadow); font-size: .86rem; font-weight: 900; transform: translate(-50%, 120px); transition: transform .35s ease; }
+    .toast.show { transform: translate(-50%, 0); }
+    .confetti { position: fixed; z-index: 20; pointer-events: none; animation: confettiFall 1.25s cubic-bezier(.15,.72,.3,1) forwards; }
+    @keyframes confettiFall { from { transform: translate(0,0) rotate(0); opacity: 1; } to { transform: translate(var(--x), var(--y)) rotate(560deg); opacity: 0; } }
+
+    @media (max-width: 760px) {
+      .app-shell { width: min(100% - 20px, 620px); padding-top: 18px; }
+      .topbar { margin-bottom: 13px; }
+      .top-note { display: none; }
+      .hero { grid-template-columns: 1fr; gap: 0; padding: 30px 24px 20px; }
+      .hero-art { min-height: 245px; order: -1; transform: scale(.9); margin: -14px 0 -4px; }
+      h1 { font-size: clamp(3rem, 16vw, 4.5rem); }
+      .hero-copy { font-size: .98rem; }
+      .speech { right: 1%; top: 40px; }
+      .house-intro { flex-direction: column; }
+      .blueprint-stamp { align-self: flex-start; }
+      .house-scene { min-height: 320px; }
+      .house-sidekick { left: calc(50% + 115px); font-size: 2.1rem; }
+      .house-sign { left: calc(50% - 172px); width: 94px; font-size: .6rem; }
+      .feature-left { left: calc(50% - 130px); } .feature-right { right: calc(50% - 130px); }
+      .house-chimney { left: calc(50% + 58px); }
+      .quiz-header { align-items: flex-start; }
+      .options { grid-template-columns: 1fr; }
+      .quiz-footer { align-items: flex-end; }
+      .micro-copy { max-width: 190px; line-height: 1.35; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .001ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="sky-decor" aria-hidden="true">
+    <div class="cloud one"></div><div class="cloud two"></div><div class="cloud three"></div>
+  </div>
+
+  <main class="app-shell">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark">✦</span><span>cozy quest club</span></div>
+      <div class="top-note">made with friendship, snacks &amp; zero pressure ♡</div>
+    </header>
+
+    <section class="game-card hero" id="welcome" aria-labelledby="hero-title">
+      <div>
+        <div class="eyebrow">⛏ tiny adventure for a very cool friend</div>
+        <h1 id="hero-title">Hey <span class="accent">KitKat</span>,<br />let’s build a better mood.</h1>
+        <p class="hero-copy">A little quest for <strong>Saneem</strong> — Minecraft fan, Wemmbu enjoyer, and certified deserving-of-a-nice-day human. Pick whatever feels right. There are <strong>no wrong answers</strong>, only good vibes.</p>
+        <div class="hero-actions">
+          <button class="primary-btn" id="startBtn" type="button">Start the quest →</button>
+          <button class="ghost-btn" id="surpriseBtn" type="button">give me a tiny surprise ✨</button>
+        </div>
+      </div>
+
+      <div class="hero-art" aria-hidden="true">
+        <div class="sun"></div>
+        <div class="speech">you’ve got this!</div>
+        <div class="heart-float one">♥</div><div class="heart-float two">♥</div><div class="heart-float three">✦</div>
+        <div class="tiny-tree"></div><div class="tiny-tree two"></div>
+        <div class="pixel-island"></div>
+        <div class="cat"><div class="cat-face"><span class="eye left"></span><span class="eye right"></span><span class="nose"></span><span class="mouth"></span><span class="cheek left"></span><span class="cheek right"></span></div></div>
+      </div>
+    </section>
+
+    <section class="game-card quiz-section" id="quiz" aria-labelledby="questionTitle">
+      <div class="quiz-header">
+        <div><div class="quiz-kicker">kitkat’s cozy mood quest</div><div class="question-number" id="questionNumber">question 1 of 6</div></div>
+        <div class="score-pill" aria-live="polite">♥ <span id="score">0</span> good vibes</div>
+      </div>
+      <div class="progress-track" aria-label="Quest progress"><div class="progress-bar" id="progressBar"></div></div>
+      <h2 class="question-title" id="questionTitle"></h2>
+      <div class="options" id="options" role="group" aria-label="Answer options"></div>
+      <div class="quiz-footer">
+        <div class="micro-copy" id="microCopy">Choose your block, brave builder.</div>
+        <button class="primary-btn next-btn" id="nextBtn" type="button" disabled>Lock it in →</button>
+      </div>
+    </section>
+
+    <section class="game-card result" id="result" aria-labelledby="resultTitle">
+      <div class="result-badge" id="resultBadge">🏆</div>
+      <h2 id="resultTitle">Quest complete!</h2>
+      <p id="resultText"></p>
+      <div class="house-reveal" role="region" aria-labelledby="houseTitle">
+        <div class="house-intro">
+          <div>
+            <div class="house-kicker">all six answers → one very KitKat house</div>
+            <h3 id="houseTitle">Your personalized base</h3>
+            <p class="house-description" id="houseDescription">Every answer gets turned into a block, a room, a sidekick, or a tiny sign.</p>
+          </div>
+          <div class="blueprint-stamp">blueprint<br />approved ✦</div>
+        </div>
+        <div class="house-scene" id="houseScene" role="img" aria-label="A personalized Minecraft-style house based on KitKat's answers">
+          <div class="house-cloud house-cloud-one" aria-hidden="true"></div>
+          <div class="house-cloud house-cloud-two" aria-hidden="true"></div>
+          <div class="house-moon" id="houseMoon" aria-hidden="true">☾</div>
+          <div class="house-flag" aria-hidden="true"><span id="houseFlag">tiny wins</span></div>
+          <div class="house-feature feature-left" id="houseFeatureLeft" aria-hidden="true">🧱</div>
+          <div class="house-feature feature-right" id="houseFeatureRight" aria-hidden="true">✨</div>
+          <div class="house-chimney" aria-hidden="true"></div>
+          <div class="house-roof" aria-hidden="true"></div>
+          <div class="house-body" aria-hidden="true">
+            <div class="house-window window-left"><span id="houseWindowLeft">🎧</span></div>
+            <div class="house-window window-right"><span id="houseWindowRight">🧱</span></div>
+            <div class="house-door"></div>
+          </div>
+          <div class="house-sidekick" id="houseSidekick" aria-hidden="true">🐺</div>
+          <div class="house-sign" id="houseSign">Good things<br />take time</div>
+          <div class="house-path" aria-hidden="true"></div>
+          <div class="house-ground" aria-hidden="true"></div>
+        </div>
+        <div class="house-summary" id="houseSummary" role="list"></div>
+      </div>
+      <div class="result-card" id="resultCard"></div>
+      <div class="result-actions">
+        <button class="primary-btn" id="copyBtn" type="button">copy the cheer-up note 💌</button>
+        <button class="secondary-btn" id="replayBtn" type="button">play again ↺</button>
+      </div>
+      <p class="tiny-note">P.S. You don’t have to fix everything today. Existing is already enough. ♡</p>
+    </section>
+
+    <div class="footer-note">crafted especially for Saneem “KitKat” • powered by friendship, not redstone</div>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const questions = [
+      {
+        title: "You spawn into a brand-new world. What are you building first?",
+        micro: "Every world needs a good starting point.",
+        options: [
+          ["🌲", "A cozy cottage", "warm lights + suspiciously many chests"],
+          ["🏰", "A giant castle", "dramatic entrance absolutely required"],
+          ["🌊", "A secret ocean base", "quiet, cool, and very mysterious"],
+          ["🛤️", "A rail system to everywhere", "future-you will thank you"],
+        ]
+      },
+      {
+        title: "A creeper ruined your build. What is the recovery plan?",
+        micro: "Plot twist: the creeper does not get the last word.",
+        options: [
+          ["🧱", "Patch it up and make it better", "character development arc"],
+          ["😤", "Stare at the crater dramatically", "a cinematic pause"],
+          ["⛏️", "Go mining for revenge diamonds", "the classic comeback"],
+          ["🍪", "Take a snack break", "elite strategy, honestly"],
+        ]
+      },
+      {
+        title: "Pick a Wemmbu-coded sidekick for today’s mission:",
+        micro: "The squad has arrived. Mood: slightly more legendary.",
+        options: [
+          ["🐺", "A loyal wolf", "will hype you up and bite problems"],
+          ["🐸", "A tiny frog", "small, silly, powerful"],
+          ["🐝", "A determined bee", "busy being adorable"],
+          ["🐈", "A cat with attitude", "supportive from a safe distance"],
+        ]
+      },
+      {
+        title: "What kind of boost would help your hearts bar right now?",
+        micro: "No inventory management needed for this one.",
+        options: [
+          ["🎧", "A comfort playlist", "soft sounds, lower stress"],
+          ["😂", "Something really funny", "laughter = instant XP"],
+          ["🫶", "A reminder that I matter", "because you do, obviously"],
+          ["🌙", "Quiet time, no pressure", "rest is not a side quest"],
+        ]
+      },
+      {
+        title: "Choose the sign you would hang outside your base:",
+        micro: "Your base, your rules, your excellent sign taste.",
+        options: [
+          ["✨", "Good things take time", "and you’re still making progress"],
+          ["🛡️", "No bad vibes beyond this point", "security level: immaculate"],
+          ["🌈", "Come as you are", "the nicest server policy"],
+          ["🍫", "Snacks inside", "a universal invitation"],
+        ]
+      },
+      {
+        title: "Final quest: what should KitKat remember today?",
+        micro: "The most important block is the one you place next.",
+        options: [
+          ["💛", "I’m doing better than I think", "quiet progress still counts"],
+          ["🌱", "I can take it one step at a time", "slow is a valid speed"],
+          ["🫂", "I don’t have to handle it alone", "friends are a renewable resource"],
+          ["👑", "I’m still the main character", "even on a low-energy episode"],
+        ]
+      }
+    ];
+
+    let current = 0;
+    let score = 0;
+    let picked = null;
+    let selectedText = [];
+    let selectedAnswers = [];
+
+    const welcome = document.getElementById('welcome');
+    const quiz = document.getElementById('quiz');
+    const result = document.getElementById('result');
+    const startBtn = document.getElementById('startBtn');
+    const surpriseBtn = document.getElementById('surpriseBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const replayBtn = document.getElementById('replayBtn');
+    const copyBtn = document.getElementById('copyBtn');
+    const questionNumber = document.getElementById('questionNumber');
+    const questionTitle = document.getElementById('questionTitle');
+    const options = document.getElementById('options');
+    const progressBar = document.getElementById('progressBar');
+    const scoreEl = document.getElementById('score');
+    const microCopy = document.getElementById('microCopy');
+    const resultBadge = document.getElementById('resultBadge');
+    const resultTitle = document.getElementById('resultTitle');
+    const resultText = document.getElementById('resultText');
+    const resultCard = document.getElementById('resultCard');
+    const toast = document.getElementById('toast');
+    const houseScene = document.getElementById('houseScene');
+    const houseTitle = document.getElementById('houseTitle');
+    const houseDescription = document.getElementById('houseDescription');
+    const houseSidekick = document.getElementById('houseSidekick');
+    const houseSign = document.getElementById('houseSign');
+    const houseFlag = document.getElementById('houseFlag');
+    const houseFeatureLeft = document.getElementById('houseFeatureLeft');
+    const houseFeatureRight = document.getElementById('houseFeatureRight');
+    const houseWindowLeft = document.getElementById('houseWindowLeft');
+    const houseWindowRight = document.getElementById('houseWindowRight');
+    const houseMoon = document.getElementById('houseMoon');
+    const houseSummary = document.getElementById('houseSummary');
+
+    const houseMaterials = [
+      { name: 'Cozy Cottage', wall: '#e9bc8c', wallDark: '#be825b', roof: '#6f8f68', roofDark: '#4e6d4e', trim: '#fff0b9', door: '#85533e', skyTop: '#b5ddec', skyBottom: '#f5d8a8' },
+      { name: 'Wemmbu Castle', wall: '#cfc8dd', wallDark: '#9c8eb7', roof: '#675b92', roofDark: '#4a416e', trim: '#f8de9b', door: '#8b526a', skyTop: '#c2c5ef', skyBottom: '#f0d0d4' },
+      { name: 'Ocean Hideout', wall: '#a5d5d7', wallDark: '#63a7b6', roof: '#3e8196', roofDark: '#2b6078', trim: '#f6efc0', door: '#3f667d', skyTop: '#9cd7e2', skyBottom: '#f5dec7' },
+      { name: 'Railway Retreat', wall: '#c78471', wallDark: '#995850', roof: '#7c637e', roofDark: '#51445f', trim: '#ffd77c', door: '#805040', skyTop: '#cabeea', skyBottom: '#f2c3b4' }
+    ];
+
+    const houseRepairs = [
+      { icon: '🧱', name: 'a proud repair bay', phrase: 'patched it up and made it better' },
+      { icon: '🎭', name: 'a dramatic balcony', phrase: 'left room for a cinematic pause' },
+      { icon: '💎', name: 'a revenge-diamond mine', phrase: 'stocked it with comeback sparkle' },
+      { icon: '🍪', name: 'an elite snack kitchen', phrase: 'kept snacks within easy reach' }
+    ];
+
+    const houseSidekicks = [
+      { icon: '🐺', name: 'a loyal wolf lookout' },
+      { icon: '🐸', name: 'a tiny frog friend' },
+      { icon: '🐝', name: 'a determined bee' },
+      { icon: '🐈', name: 'a cat with attitude' }
+    ];
+
+    const houseBoosts = [
+      { icon: '🎧', name: 'a comfort-listening room', phrase: 'filled it with soft playlist energy' },
+      { icon: '😂', name: 'a laugh lounge', phrase: 'added extra silly-proof windows' },
+      { icon: '🫶', name: 'a reminder room', phrase: 'hung warm hearts near the door' },
+      { icon: '🌙', name: 'a quiet moon room', phrase: 'made a low-pressure corner' }
+    ];
+
+    const houseSigns = [
+      { text: 'Good things\ntake time', short: 'Good things take time' },
+      { text: 'No bad vibes\nbeyond this point', short: 'No bad vibes beyond this point' },
+      { text: 'Come as\nyou are', short: 'Come as you are' },
+      { text: 'Snacks\ninside', short: 'Snacks inside' }
+    ];
+
+    const houseMemories = [
+      { icon: '💛', flag: 'tiny wins', phrase: 'quiet progress still counts' },
+      { icon: '🌱', flag: 'one step', phrase: 'slow is a valid speed' },
+      { icon: '🫂', flag: 'safe zone', phrase: 'friends are a renewable resource' },
+      { icon: '👑', flag: 'main character', phrase: 'even low-energy episodes count' }
+    ];
+
+    const cheers = [
+      { badge: '🌟', title: 'KitKat, you are officially a cozy legend.', text: 'Your quest says you have excellent taste, quiet strength, and the kind of energy that makes a world feel more fun just by being in it.', note: 'Dear KitKat: bad days are only one chapter. You’re still the person I’m cheering for, and I’m really glad you’re here. No pressure to be “fine” — just take the next tiny step. ♡' },
+      { badge: '⛏️', title: 'Achievement unlocked: gentle comeback.', text: 'You chose your way through the blocks, and that counts. Even when the mood bar is low, you’re still collecting tiny wins.', note: 'Dear KitKat: you don’t need to have everything figured out to be doing a good job. Take a breath, eat something nice, and remember that one rough day can’t delete all your good qualities. ♡' },
+      { badge: '🍫', title: 'Emergency chocolate vibes acquired.', text: 'Your inventory is now full of comfort, courage, and at least one imaginary snack. This is a safe zone for having a not-great day.', note: 'Dear KitKat: I hope today gets a little softer around the edges. You’re allowed to rest, be quiet, laugh at something silly, or just exist. I’m in your corner, always as your friend. ♡' }
+    ];
+
+    function playClick() {
+      try {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContext) return;
+        const ctx = new AudioContext();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine'; osc.frequency.value = 560;
+        gain.gain.setValueAtTime(.035, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(.001, ctx.currentTime + .12);
+        osc.connect(gain); gain.connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime + .12);
+      } catch (e) { /* sound is a bonus, never a requirement */ }
+    }
+
+    function makeConfetti(count = 22) {
+      const colors = ['#f18877', '#ffd978', '#9b8bd5', '#8ac79c', '#f6b5c9'];
+      for (let i = 0; i < count; i++) {
+        const bit = document.createElement('span');
+        bit.className = 'confetti';
+        bit.textContent = i % 3 === 0 ? '♥' : '✦';
+        bit.style.color = colors[i % colors.length];
+        bit.style.left = (50 + (Math.random() * 20 - 10)) + '%';
+        bit.style.top = '46%';
+        bit.style.setProperty('--x', (Math.random() * 360 - 180) + 'px');
+        bit.style.setProperty('--y', (Math.random() * 290 - 80) + 'px');
+        bit.style.fontSize = (12 + Math.random() * 15) + 'px';
+        document.body.appendChild(bit);
+        setTimeout(() => bit.remove(), 1400);
+      }
+    }
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add('show');
+      clearTimeout(showToast.timer);
+      showToast.timer = setTimeout(() => toast.classList.remove('show'), 2400);
+    }
+
+    function startQuest() {
+      playClick();
+      current = 0; score = 0; picked = null; selectedText = []; selectedAnswers = [];
+      scoreEl.textContent = score;
+      welcome.style.display = 'none';
+      result.classList.remove('active');
+      quiz.classList.add('active');
+      renderQuestion();
+      quiz.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function renderQuestion() {
+      const q = questions[current];
+      picked = null;
+      nextBtn.disabled = true;
+      nextBtn.textContent = current === questions.length - 1 ? 'Finish the quest ✨' : 'Lock it in →';
+      questionNumber.textContent = `question ${current + 1} of ${questions.length}`;
+      questionTitle.textContent = q.title;
+      microCopy.textContent = q.micro;
+      progressBar.style.width = `${(current / questions.length) * 100}%`;
+      options.innerHTML = '';
+      q.options.forEach((item, index) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'option';
+        button.innerHTML = `<span class="option-icon">${item[0]}</span><span class="option-text">${item[1]}<span class="option-note">${item[2]}</span></span>`;
+        button.addEventListener('click', () => chooseOption(button, index, item));
+        options.appendChild(button);
+      });
+      window.scrollTo({ top: quiz.offsetTop - 16, behavior: 'smooth' });
+    }
+
+    function chooseOption(button, index, item) {
+      playClick();
+      document.querySelectorAll('.option').forEach(option => option.classList.remove('selected'));
+      button.classList.add('selected');
+      picked = index;
+      selectedText[current] = item[1];
+      selectedAnswers[current] = { icon: item[0], text: item[1], note: item[2], index };
+      nextBtn.disabled = false;
+    }
+
+    function nextQuestion() {
+      if (picked === null) return;
+      playClick();
+      score += 1;
+      scoreEl.textContent = score;
+      if (current < questions.length - 1) {
+        current += 1;
+        renderQuestion();
+      } else {
+        showResult();
+      }
+    }
+
+    function buildHouse() {
+      const [foundation, repairAnswer, sidekickAnswer, boostAnswer, signAnswer, memoryAnswer] = selectedAnswers;
+      const material = houseMaterials[foundation?.index ?? 0];
+      const repair = houseRepairs[repairAnswer?.index ?? 0];
+      const sidekick = houseSidekicks[sidekickAnswer?.index ?? 0];
+      const boost = houseBoosts[boostAnswer?.index ?? 0];
+      const sign = houseSigns[signAnswer?.index ?? 0];
+      const memory = houseMemories[memoryAnswer?.index ?? 0];
+
+      Object.entries({
+        'sky-top': material.skyTop,
+        'sky-bottom': material.skyBottom,
+        wall: material.wall,
+        'wall-dark': material.wallDark,
+        roof: material.roof,
+        'roof-dark': material.roofDark,
+        trim: material.trim,
+        door: material.door
+      }).forEach(([key, value]) => houseScene.style.setProperty(`--${key}`, value));
+
+      houseTitle.textContent = `KitKat’s ${material.name}`;
+      houseDescription.textContent = `Using ${material.name.toLowerCase()} materials, you built ${repair.name}; ${sidekick.name} is on guard, ${boost.name} is inside, and the sign says “${sign.short}.” The flag says “${memory.flag}” because ${memory.phrase}. Every answer made it into the blueprint.`;
+      houseScene.setAttribute('aria-label', `A personalized ${material.name} Minecraft-style house with ${repair.name}, ${sidekick.name}, ${boost.name}, and a sign that says ${sign.short}.`);
+      houseSidekick.textContent = sidekick.icon;
+      houseSidekick.title = sidekick.name;
+      houseSign.textContent = sign.text;
+      houseSign.title = sign.short;
+      houseFlag.textContent = `${memory.icon} ${memory.flag}`;
+      houseFlag.title = memory.phrase;
+      houseFeatureLeft.textContent = repair.icon;
+      houseFeatureLeft.title = repair.name;
+      houseFeatureRight.textContent = boost.icon;
+      houseFeatureRight.title = boost.name;
+      houseWindowLeft.textContent = boost.icon;
+      houseWindowRight.textContent = repair.icon;
+      houseMoon.textContent = memory.icon;
+
+      const roles = ['foundation', 'add-on', 'sidekick', 'mood room', 'sign', 'remember'];
+      houseSummary.innerHTML = selectedAnswers.map((answer, index) => `<span class="answer-chip" role="listitem" title="${answer.note}"><span>${answer.icon}</span><b>${roles[index]}:</b> ${answer.text}</span>`).join('');
+    }
+
+    function showResult() {
+      progressBar.style.width = '100%';
+      quiz.classList.remove('active');
+      result.classList.add('active');
+      const outcome = cheers[(selectedText.join('').length + score) % cheers.length];
+      resultBadge.textContent = outcome.badge;
+      resultTitle.textContent = outcome.title;
+      resultText.textContent = outcome.text;
+      buildHouse();
+      resultCard.textContent = outcome.note;
+      makeConfetti();
+      result.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    async function copyNote() {
+      const note = resultCard.textContent;
+      try {
+        await navigator.clipboard.writeText(note);
+        showToast('Cheer-up note copied! 💌');
+      } catch (e) {
+        const area = document.createElement('textarea');
+        area.value = note; document.body.appendChild(area); area.select();
+        document.execCommand('copy'); area.remove();
+        showToast('Cheer-up note copied! 💌');
+      }
+      playClick();
+    }
+
+    startBtn.addEventListener('click', startQuest);
+    nextBtn.addEventListener('click', nextQuestion);
+    replayBtn.addEventListener('click', startQuest);
+    copyBtn.addEventListener('click', copyNote);
+    surpriseBtn.addEventListener('click', () => {
+      playClick(); makeConfetti(12);
+      showToast('Secret message: KitKat is more loved than he knows. ✦');
+    });
+  </script>
+</body>
+</html>
